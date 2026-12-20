@@ -26,6 +26,10 @@
     {
       "label": "Connect",
       "section": "connect"
+    },
+    {
+      "label": "Giving",
+      "section": "giving"
     }
   ],
   "sections": [

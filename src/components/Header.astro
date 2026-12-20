@@ -1,7 +1,7 @@
 ---
 import { content } from '../lib/content';
 const home = Astro.url.pathname === '/';
-const href = (anchor:string) => home ? anchor : `/${anchor}`;
+const href = (anchor:string) => anchor === '/giving/' ? anchor : home ? anchor : `/${anchor}`;
 ---
 <header class="site-header">
   <div class="wrap header-inner">
@@ -11,12 +11,38 @@ const href = (anchor:string) => home ? anchor : `/${anchor}`;
     </a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="primary-navigation" hidden>Menu <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
     <nav id="primary-navigation" aria-label="Main navigation">
-      {content.appearance.navigation.filter(link=>link.section==='home' || content.appearance.sections.some(section=>section===link.section)).map(link=><a href={href('#'+link.section)}>{link.label}</a>)}
+      {content.appearance.navigation.filter(link=>link.section==='home' || link.section==='giving' || content.appearance.sections.some(section=>section===link.section)).map(link=><a href={link.section==='giving' ? '/giving/' : href('#'+link.section)}>{link.label}</a>)}
       <a class="btn btn-small" href={href('#visit')}>{content.appearance.visitLabel}</a>
     </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+      <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.6 8.6 0 0 1 8.7 3.8 8.7 8.7 0 1 0 20.2 15.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span class="theme-toggle-label">Dark</span>
+    </button>
   </div>
 </header>
 <script>
+  const themeToggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const setTheme = (theme: 'light' | 'dark', persist = true) => {
+    document.documentElement.dataset.theme = theme;
+    if (themeToggle) {
+      const next = theme === 'dark' ? 'light' : 'dark';
+      const label = `Switch to ${next} mode`;
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.setAttribute('title', label);
+      themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+      const text = themeToggle.querySelector('.theme-toggle-label');
+      if (text) text.textContent = next === 'dark' ? 'Dark' : 'Light';
+    }
+    if (persist) {
+      try { localStorage.setItem('afgn-theme', theme); } catch { /* Theme still changes for this page view. */ }
+    }
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111722' : getComputedStyle(document.documentElement).getPropertyValue('--site-paper').trim());
+  };
+  if (themeToggle) {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
+    themeToggle.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+  }
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const nav = document.querySelector<HTMLElement>('#primary-navigation');
   if(toggle && nav) {

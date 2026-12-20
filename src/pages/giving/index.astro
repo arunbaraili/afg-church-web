@@ -1,0 +1,58 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { content } from '../../lib/content';
+const { giving, settings, connect } = content;
+---
+
+<SiteLayout title={`${giving.title} · ${settings.name}`} description={giving.intro}>
+  <section class="giving-page section-space">
+    <div class="wrap giving-wrap">
+      <p class="giving-eyebrow">{settings.name}</p>
+      <h1>{giving.title}</h1>
+      <p class="giving-intro">{giving.intro}</p>
+
+      <div class="giving-card">
+        <div class="giving-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M24 5v38M5 24h38" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <div class="giving-card-copy">
+          {giving.givingUrl ? (
+            <>
+              <h2>Give online</h2>
+              <p>You’ll continue to the church’s secure giving page to complete your gift.</p>
+              <a class="btn giving-button" href={giving.givingUrl} target="_blank" rel="noopener noreferrer">{giving.buttonLabel}<span aria-hidden="true">↗</span></a>
+            </>
+          ) : (
+            <>
+              <h2>Giving details</h2>
+              <p>Online giving is not set up yet. Contact the church for current giving information.</p>
+              <a class="btn giving-button" href={`mailto:${connect.email}?subject=${encodeURIComponent(`Giving information · ${settings.name}`)}`}>Ask about giving<span aria-hidden="true">↗</span></a>
+            </>
+          )}
+          {giving.note && <p class="giving-note">{giving.note}</p>}
+        </div>
+      </div>
+
+      <p class="giving-contact">Questions? <a class="link" href={`mailto:${connect.email}`}>{connect.email}</a></p>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .giving-page{min-height:calc(100svh - 180px);background:var(--surface)}
+  .giving-wrap{max-width:920px}
+  .giving-eyebrow{font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+  .giving-page h1{font-size:clamp(3rem,7vw,5.5rem)}
+  .giving-intro{max-width:58ch;color:var(--muted);font-size:1.08rem;margin-top:22px}
+  .giving-card{margin-top:54px;padding:clamp(26px,5vw,58px);display:grid;grid-template-columns:68px 1fr;gap:28px;background:var(--paper);border:1px solid var(--line)}
+  .giving-mark{width:58px;height:58px;color:var(--accent)}
+  .giving-mark svg{width:100%;height:100%}
+  .giving-card h2{font-size:clamp(1.9rem,4vw,2.7rem)}
+  .giving-card-copy>p{margin-top:16px;color:var(--muted);max-width:52ch}
+  .giving-button{margin-top:25px}
+  .giving-button span{font-size:1.1rem}
+  .giving-card-copy .giving-note{border-top:1px solid var(--line);padding-top:18px;margin-top:28px;white-space:pre-line}
+  .giving-contact{font-size:.88rem;color:var(--muted);margin-top:26px}
+  .giving-contact a{color:var(--ink)}
+  @media(max-width:600px){.giving-page{padding-block:64px}.giving-card{grid-template-columns:1fr;gap:16px;margin-top:36px}.giving-mark{width:48px;height:48px}}
+</style>

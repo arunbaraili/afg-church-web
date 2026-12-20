@@ -81,6 +81,9 @@ collections:
                   - &a5
                     label: Connect
                     value: connect
+                  - &a6
+                    label: Giving
+                    value: giving
           - name: sections
             label: Homepage section order
             widget: list
@@ -95,6 +98,7 @@ collections:
                 - *a3
                 - *a4
                 - *a5
+                - *a6
           - name: visitLabel
             label: Visit button
             widget: text
@@ -133,11 +137,11 @@ collections:
           - name: intro
             label: Introduction
             widget: text
-          - &a6
+          - &a7
             name: image
             label: Image
             widget: image
-          - &a7
+          - &a8
             name: imageAlt
             label: Image description
             widget: string
@@ -168,8 +172,8 @@ collections:
           - name: verseReference
             label: Scripture reference
             widget: string
-          - *a6
           - *a7
+          - *a8
           - name: items
             label: Mission stories
             widget: list
@@ -279,7 +283,7 @@ collections:
             label: Pastors
             widget: list
             summary: "{{fields.name}}"
-            fields: &a8
+            fields: &a9
               - name: name
                 label: Name
                 widget: string
@@ -315,7 +319,7 @@ collections:
             label: Leaders
             widget: list
             summary: "{{fields.name}}"
-            fields: *a8
+            fields: *a9
         file: src/content/site/leadership.json
         format: json
       - name: connect
@@ -346,6 +350,34 @@ collections:
             label: Formspree endpoint
             widget: string
         file: src/content/site/connect.json
+        format: json
+      - name: giving
+        label: Giving
+        fields:
+          - name: title
+            label: Page heading
+            widget: string
+          - name: intro
+            label: Introduction
+            widget: text
+          - name: givingUrl
+            label: Secure giving page URL
+            widget: string
+            required: false
+            pattern:
+              - ^https://|^$
+              - Use a secure HTTPS link from the church’s giving provider
+            hint: Add the giving link supplied by your church payment provider. Leave blank
+              until it is ready.
+          - name: buttonLabel
+            label: Giving button label
+            widget: string
+          - name: note
+            label: Additional giving information
+            widget: text
+            required: false
+            hint: Optional. Keep this information current and approved by the church.
+        file: src/content/site/giving.json
         format: json
       - name: settings
         label: Church settings

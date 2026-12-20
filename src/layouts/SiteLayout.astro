@@ -13,9 +13,18 @@ const { title = `${content.settings.name} · ${content.appearance.pageTitle}`, d
 const canonical = new URL(Astro.url.pathname, content.settings.siteUrl);
 ---
 <!doctype html>
-<html lang="en" data-type="place" data-motion style={Object.entries(content.appearance.colors).map(([key,value]) => `--${key}:${value}`).join(";")}>
+<html lang="en" data-type="place" data-motion style={`--site-paper:${content.appearance.colors.paper};--site-surface:${content.appearance.colors.surface};--site-ink:${content.appearance.colors.ink};--site-accent:${content.appearance.colors.accent}`}>
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try {
+        const savedTheme = localStorage.getItem('afgn-theme');
+        const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch {
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    </script>
     <title>{title}</title><meta name="description" content={description} />
     <meta name="theme-color" content={content.appearance.colors.paper} /><meta name="page-type" content="place" /><meta name="site-kind" content="other" /><meta name="page-kind" content="place" />
     <link rel="icon" href={content.appearance.logo} />

@@ -26,7 +26,7 @@ export const schemas = {
   appearance: z.object({
     logo:image, logoAlt:text, tagline:text, pageTitle:text, description:text,
     colors:z.object({paper:color,surface:color,ink:color,accent:color}).refine(c=>[c.paper,c.surface,'#fffef9'].every(bg=>contrast(c.ink,bg)>=4.5 && contrast(c.accent,bg)>=3) && contrast(c.accent,'#ffffff')>=4.5,'Choose darker text/accent colors or lighter backgrounds for readability'),
-    navigation:z.array(z.object({label:text,section:z.enum(['home','visit','mission','about','pastors','connect'])})),
+            navigation:z.array(z.object({label:text,section:z.enum(['home','visit','mission','about','pastors','connect','giving'])})),
     sections:z.array(section).min(1).refine(v=>new Set(v).size===v.length,'Each section can appear only once').refine(v=>v.includes('visit'),'Keep the Sunday visit section enabled'),
     visitLabel:text,visitHeading:text,visitIntro:text,photoNote:text,leadershipHeading:text,leadershipIntro:text,formHeading:text,mapHeading:text,
   }),
@@ -43,5 +43,6 @@ export const schemas = {
   about: z.object({ title: text, paragraph1: text, paragraph2: text, galleryUrl: optionalUrl, images: z.array(photo) }),
   leadership: z.object({ pastors: z.array(person), leaders: z.array(person) }),
   connect: z.object({ title: text, intro: text, address: text, serviceTime: text, email: z.email(), phone: text, mapEmbededUrl: url.refine(v=>httpsUrl(v)?.origin === 'https://www.google.com' && /^\/maps\/embed(?:\/v1\/[a-z]+)?$/.test(httpsUrl(v)?.pathname ?? ''),'Use a Google Maps embed URL'), formAction: url.refine(v=>httpsUrl(v)?.origin === 'https://formspree.io' && /^\/f\/[a-z0-9]+$/i.test(httpsUrl(v)?.pathname ?? ''),'Use a Formspree form endpoint') }),
+  giving: z.object({ title:text, intro:text, givingUrl:optionalUrl, buttonLabel:text, note:optionalText }),
   settings: z.object({ name: text, fullName: text, service: z.object({ day: text, time: text, location: text }), socials: z.object({ facebook: optionalUrl, instagram: optionalUrl, bible: optionalUrl }), siteUrl: url }),
 };
