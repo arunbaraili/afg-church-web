@@ -361,16 +361,17 @@ collections:
             label: Introduction
             widget: text
           - name: givingUrl
-            label: Secure giving page URL
+            label: Zeffy donation campaign URL
             widget: string
             required: false
             pattern:
-              - ^https://|^$
-              - Use a secure HTTPS link from the church’s giving provider
-            hint: Add the giving link supplied by your church payment provider. Leave blank
-              until it is ready.
+              - ^https://(?:www\.)?zeffy\.com/(?:[a-z]{2}(?:-[A-Z]{2})?/)?donation-form/[a-z0-9-]+/?$|^$
+              - Paste the public Zeffy donation campaign link from Share → Copy
+                link
+            hint: The campaign form will load on this page. Donors who need Apple Pay can
+              open the same hosted campaign.
           - name: buttonLabel
-            label: Giving button label
+            label: Apple Pay checkout link label
             widget: string
           - name: note
             label: Additional giving information

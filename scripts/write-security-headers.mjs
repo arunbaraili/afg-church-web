@@ -19,13 +19,13 @@ for (const file of pages()) {
     .map(([, , body]) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`))];
   const policy = [
     "default-src 'none'",
-    `script-src 'self' ${hashes.join(' ')}`.trim(),
+    `script-src 'self' https://www.zeffy.com ${hashes.join(' ')}`.trim(),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https: data:",
     "media-src 'self' https:",
     "font-src 'self'",
-    "connect-src 'self' https://formspree.io",
-    "frame-src https://www.google.com",
+    "connect-src 'self' https://formspree.io https://www.zeffy.com",
+    "frame-src https://www.google.com https://www.zeffy.com",
     "manifest-src 'self'",
     "base-uri 'none'",
     "object-src 'none'",

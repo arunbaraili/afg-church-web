@@ -13,6 +13,20 @@ const image = media;
 const optionalText = z.string().trim().nullish().transform(value=>value ?? '');
 const optionalMedia = z.union([media,z.literal('')]).nullish().transform(value=>value ?? '');
 const optionalUrl = z.union([url, z.literal('')]).optional();
+const zeffyCampaignUrl = z.url().refine(v => {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && ['zeffy.com','www.zeffy.com'].includes(u.hostname) && !u.username && !u.password && /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?donation-form\/[a-z0-9-]+\/?$/i.test(u.pathname);
+  } catch { return false; }
+}, 'Use the public Zeffy donation campaign link from Share → Copy link');
+const optionalZeffyCampaignUrl = z.union([zeffyCampaignUrl, z.literal('')]).optional();
+export function getZeffyEmbedUrl(campaignUrl) {
+  if (!campaignUrl) return '';
+  const u = new URL(campaignUrl);
+  const parts = u.pathname.split('/').filter(Boolean);
+  const locale = parts.length === 3 ? `/${parts[0]}` : '';
+  return `${locale}/embed/donation-form/${parts.at(-1)}`;
+}
 const photo = z.object({ image, alt: text });
 const person = z.object({ name: text, role: text, bio: z.string().default(''), photo: image, has_bio: z.boolean().default(false), facebook: optionalUrl, instagram: optionalUrl });
 const section = z.enum(['visit','mission','about','pastors','connect']);
@@ -43,6 +57,6 @@ export const schemas = {
   about: z.object({ title: text, paragraph1: text, paragraph2: text, galleryUrl: optionalUrl, images: z.array(photo) }),
   leadership: z.object({ pastors: z.array(person), leaders: z.array(person) }),
   connect: z.object({ title: text, intro: text, address: text, serviceTime: text, email: z.email(), phone: text, mapEmbededUrl: url.refine(v=>httpsUrl(v)?.origin === 'https://www.google.com' && /^\/maps\/embed(?:\/v1\/[a-z]+)?$/.test(httpsUrl(v)?.pathname ?? ''),'Use a Google Maps embed URL'), formAction: url.refine(v=>httpsUrl(v)?.origin === 'https://formspree.io' && /^\/f\/[a-z0-9]+$/i.test(httpsUrl(v)?.pathname ?? ''),'Use a Formspree form endpoint') }),
-  giving: z.object({ title:text, intro:text, givingUrl:optionalUrl, buttonLabel:text, note:optionalText }),
+  giving: z.object({ title:text, intro:text, givingUrl:optionalZeffyCampaignUrl, buttonLabel:text, note:optionalText }),
   settings: z.object({ name: text, fullName: text, service: z.object({ day: text, time: text, location: text }), socials: z.object({ facebook: optionalUrl, instagram: optionalUrl, bible: optionalUrl }), siteUrl: url }),
 };

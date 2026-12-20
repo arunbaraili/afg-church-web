@@ -1,7 +1,9 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { content } from '../../lib/content';
+import { getZeffyEmbedUrl } from '../../lib/content-schema.mjs';
 const { giving, settings, connect } = content;
+const zeffyEmbedUrl = getZeffyEmbedUrl(giving.givingUrl);
 ---
 
 <SiteLayout title={`${giving.title} · ${settings.name}`} description={giving.intro}>
@@ -13,14 +15,20 @@ const { giving, settings, connect } = content;
 
       <div class="giving-card">
         <div class="giving-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none"><path d="M24 5v38M5 24h38" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.5"/></svg>
+          <img src={content.appearance.logo} alt="" width="58" height="58" />
         </div>
         <div class="giving-card-copy">
-          {giving.givingUrl ? (
+          {zeffyEmbedUrl ? (
             <>
               <h2>Give online</h2>
-              <p>You’ll continue to the church’s secure giving page to complete your gift.</p>
-              <a class="btn giving-button" href={giving.givingUrl} target="_blank" rel="noopener noreferrer">{giving.buttonLabel}<span aria-hidden="true">↗</span></a>
+              <p>Complete your gift using AFGN Church’s secure Zeffy donation form below.</p>
+              <div class="giving-embed-frame">
+                <div class="zeffy-embed" data-zeffy-embed data-form-url={zeffyEmbedUrl} aria-label="AFGN Church Zeffy donation form"></div>
+              </div>
+              <div class="apple-pay-option">
+                <p><strong>Want to use Apple Pay?</strong> Apple Pay is available on Zeffy’s hosted checkout for compatible devices and eligible donations.</p>
+                <a class="btn giving-button" href={giving.givingUrl} target="_blank" rel="noopener noreferrer">{giving.buttonLabel}<span aria-hidden="true">↗</span></a>
+              </div>
             </>
           ) : (
             <>
@@ -40,19 +48,27 @@ const { giving, settings, connect } = content;
 
 <style>
   .giving-page{min-height:calc(100svh - 180px);background:var(--surface)}
-  .giving-wrap{max-width:920px}
+  .giving-wrap{max-width:1180px}
   .giving-eyebrow{font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
   .giving-page h1{font-size:clamp(3rem,7vw,5.5rem)}
   .giving-intro{max-width:58ch;color:var(--muted);font-size:1.08rem;margin-top:22px}
-  .giving-card{margin-top:54px;padding:clamp(26px,5vw,58px);display:grid;grid-template-columns:68px 1fr;gap:28px;background:var(--paper);border:1px solid var(--line)}
+  .giving-card{margin-top:54px;padding:clamp(26px,5vw,58px);display:grid;grid-template-columns:68px minmax(0,1fr);gap:28px;background:var(--paper);border:1px solid var(--line)}
   .giving-mark{width:58px;height:58px;color:var(--accent)}
-  .giving-mark svg{width:100%;height:100%}
+  .giving-mark img{width:100%;height:100%;object-fit:contain}
   .giving-card h2{font-size:clamp(1.9rem,4vw,2.7rem)}
   .giving-card-copy>p{margin-top:16px;color:var(--muted);max-width:52ch}
   .giving-button{margin-top:25px}
   .giving-button span{font-size:1.1rem}
   .giving-card-copy .giving-note{border-top:1px solid var(--line);padding-top:18px;margin-top:28px;white-space:pre-line}
+  .giving-embed-frame{width:100%;min-height:0;margin-top:26px;border:1px solid var(--line);background:#fff;overflow:hidden}
+  .zeffy-embed{width:100%;min-height:0}
+  .apple-pay-option{border-top:1px solid var(--line);margin-top:30px;padding-top:24px}
+  .apple-pay-option>p{font-size:.92rem}
+  .giving-card-copy .apple-pay-option .giving-button{margin-top:16px}
   .giving-contact{font-size:.88rem;color:var(--muted);margin-top:26px}
   .giving-contact a{color:var(--ink)}
-  @media(max-width:600px){.giving-page{padding-block:64px}.giving-card{grid-template-columns:1fr;gap:16px;margin-top:36px}.giving-mark{width:48px;height:48px}}
+  @media(max-width:760px){.giving-wrap{max-width:100%}.giving-card{grid-template-columns:1fr;gap:16px;margin-top:36px;padding:clamp(20px,5vw,34px)}.giving-mark{width:48px;height:48px}}
+  @media(max-width:600px){.giving-page{padding-block:64px}.giving-embed-frame{margin-top:20px}}
 </style>
+
+{zeffyEmbedUrl && <script is:inline src="https://www.zeffy.com/embed/v2/zeffy-embed.js" defer></script>}
